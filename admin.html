@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin-Contact Messages</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<link rel="icon" type="image/png" sizes="32x32" href="./images/web-tab-logo.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./images/web-tab-logo.png">
+<link rel="shortcut icon" href="./assets/image/web-tab-logo.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Comfortaa:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0e2a;
+    --bg-soft:#0e1338;
+    --panel:#121a44;
+    --panel-2:#151d4e;
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.14);
+    --text:#f2f3fb;
+    --muted:#9d9dc4;
+    --accent:#6d5cff;
+    --accent-2:#8b5cf6;
+    --danger:#ef4d6b;
+    --success:#22c17b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(109,92,255,.25), transparent 45%),
+      radial-gradient(circle at 100% 10%, rgba(139,92,246,.15), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', Arial, sans-serif;
+    min-height:100vh;
+  }
+  .wrap{ max-width:1240px; margin:0 auto; padding:32px 24px 80px; }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; margin-bottom:28px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:40px; height:40px; border-radius:10px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Comfortaa', sans-serif; font-weight:700; font-size:16px;
+    box-shadow:0 8px 20px rgba(109,92,255,.35);
+  }
+  .brand h1{ font-size:18px; margin:0; font-weight:700; }
+  .brand span{ display:block; font-size:12.5px; color:var(--muted); font-weight:500; }
+
+  .actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 18px; border-radius:10px; border:1px solid var(--border-strong);
+    background:var(--panel-2); color:var(--text); font-size:13.5px; font-weight:600;
+    cursor:pointer; transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); border-color:var(--accent); }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color:transparent; box-shadow:0 8px 20px rgba(109,92,255,.3);
+  }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-icon{ padding:9px; border-radius:9px; }
+  .btn-danger-outline{ border-color:rgba(239,77,107,.4); color:#ffb3c0; }
+  .btn-danger-outline:hover{ border-color:var(--danger); background:rgba(239,77,107,.1); }
+
+  /* ---------- Stat cards ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:26px; }
+  .stat-card{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px;
+  }
+  .stat-card .num{ font-size:26px; font-weight:800; font-family:'Comfortaa', sans-serif; }
+  .stat-card .label{ font-size:12.5px; color:var(--muted); margin-top:4px; font-weight:500; }
+  .stat-card.accent-a{ border-color:rgba(109,92,255,.35); }
+  .stat-card.accent-b{ border-color:rgba(34,193,123,.3); }
+  .stat-card.accent-c{ border-color:rgba(233,74,161,.3); }
+  .stat-card.accent-d{ border-color:rgba(74,158,255,.3); }
+  .stat-card[data-quick-filter]{ cursor:pointer; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .stat-card[data-quick-filter]:hover{ transform:translateY(-2px); }
+  .stat-card[data-quick-filter].active{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset, 0 10px 24px rgba(109,92,255,.2); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-bottom:16px; flex-wrap:wrap;
+  }
+  .search-wrap{ position:relative; flex:1; min-width:240px; max-width:420px; }
+  .search-wrap svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); opacity:.5; }
+  #search{
+    width:100%; padding:12px 14px 12px 40px; border-radius:10px;
+    border:1px solid var(--border-strong); background:var(--panel);
+    color:var(--text); font-size:13.5px; outline:none; transition:border-color .15s ease;
+  }
+  #search:focus{ border-color:var(--accent); }
+  #search::placeholder{ color:var(--muted); }
+  .count-pill{
+    font-size:12.5px; color:var(--muted); background:var(--panel);
+    border:1px solid var(--border); padding:8px 14px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* ---------- Date filter chips ---------- */
+  .filter-row{
+    display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;
+    position:relative;
+  }
+  .filter-label{ font-size:12px; color:var(--muted); font-weight:600; margin-right:2px; }
+  .chip{
+    padding:8px 16px; border-radius:999px; border:1px solid var(--border-strong);
+    background:var(--panel); color:var(--muted); font-size:12.5px; font-weight:600;
+    cursor:pointer; transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip:hover{ border-color:var(--accent); color:var(--text); }
+  .chip.active{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color:transparent; color:#fff;
+    box-shadow:0 6px 16px rgba(109,92,255,.35);
+  }
+  .chip.custom-chip{ display:flex; align-items:center; gap:6px; }
+  .range-summary{
+    font-size:11.5px; color:#c9c6ff; background:rgba(109,92,255,.15);
+    padding:6px 12px; border-radius:999px; border:1px solid rgba(109,92,255,.3);
+    display:none; align-items:center; gap:8px;
+  }
+  .range-summary.show{ display:inline-flex; }
+  .range-summary button{
+    background:none; border:none; color:#c9c6ff; cursor:pointer; font-size:13px;
+    line-height:1; padding:0;
+  }
+  .date-popover{
+    position:absolute; top:calc(100% + 8px); left:0; z-index:20;
+    background:var(--panel-2); border:1px solid var(--border-strong); border-radius:14px;
+    padding:16px; box-shadow:0 24px 60px rgba(0,0,0,.5);
+    display:none; min-width:280px;
+  }
+  .date-popover.open{ display:block; }
+  .date-popover .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .date-popover label{ display:block; font-size:11.5px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  .date-popover input[type="date"]{
+    width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border-strong);
+    background:var(--bg-soft); color:var(--text); font-size:13px; outline:none; font-family:inherit;
+  }
+  .date-popover input[type="date"]:focus{ border-color:var(--accent); }
+  .date-popover .popover-actions{ display:flex; justify-content:flex-end; gap:8px; }
+  .date-popover .popover-actions .btn{ padding:8px 14px; font-size:12.5px; }
+
+  /* ---------- Table ---------- */
+  .table-card{
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .table-scroll{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; min-width:920px; }
+  thead th{
+    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.6px;
+    color:var(--muted); font-weight:700; padding:14px 16px;
+    background:var(--panel-2); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:1;
+  }
+  tbody td{
+    padding:14px 16px; font-size:13.5px; border-bottom:1px solid var(--border);
+    vertical-align:top; color:#dcdcf2;
+  }
+  tbody tr:hover{ background:rgba(255,255,255,.02); }
+  tbody tr:last-child td{ border-bottom:none; }
+  .rating-cell{ white-space:nowrap; }
+  .rating-cell .no-rating{ color:var(--muted); }
+  /* Actions (Edit/Delete) column is hidden by default — the toolbar's
+     toggle icon reveals it on demand so the table stays clean. */
+  .table-card thead th:last-child,
+  .table-card tbody td:last-child{ display:none; }
+  .table-card.show-actions thead th:last-child,
+  .table-card.show-actions tbody td:last-child{ display:table-cell; }
+  #toggleActionsBtn.active{ border-color:var(--accent); color:var(--accent); background:rgba(109,92,255,.12); }
+  .admin-star-picker{ display:flex; gap:6px; font-size:24px; line-height:1; }
+  .admin-star{ color:rgba(255,255,255,.18); cursor:pointer; transition:transform .12s ease, color .12s ease; }
+  .admin-star:hover{ transform:scale(1.12); }
+  .admin-star.active{ color:#ffd24a; text-shadow:0 0 8px rgba(255,210,74,.5); }
+  td.name-cell{ font-weight:600; color:var(--text); }
+  td.msg-cell{ max-width:260px; color:var(--muted); }
+  .cell-clamp{
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .date-cell{ white-space:nowrap; color:var(--muted); font-size:12.5px; }
+  .row-actions{ display:flex; gap:8px; white-space:nowrap; }
+  .icon-btn{
+    width:32px; height:32px; border-radius:8px; border:1px solid var(--border-strong);
+    background:var(--panel-2); color:var(--text); display:inline-flex; align-items:center;
+    justify-content:center; cursor:pointer; transition:background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .icon-btn:hover{ transform:translateY(-1px); }
+  .icon-btn.edit:hover{ border-color:var(--accent); background:rgba(109,92,255,.15); }
+  .icon-btn.delete:hover{ border-color:var(--danger); background:rgba(239,77,107,.15); }
+
+  .empty-state, .loading-state{
+    text-align:center; padding:60px 20px; color:var(--muted); font-size:14px;
+  }
+  .loading-state .spinner{
+    width:26px; height:26px; margin:0 auto 14px; border-radius:50%;
+    border:3px solid rgba(255,255,255,.12); border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ---------- Modal (edit) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(4,6,20,.7); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    width:100%; max-width:520px; background:var(--panel-2);
+    border:1px solid var(--border-strong); border-radius:18px; padding:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+  .modal h2{ margin:0 0 4px; font-size:18px; }
+  .modal p.sub{ margin:0 0 20px; color:var(--muted); font-size:13px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  .field input, .field textarea{
+    width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border-strong);
+    background:var(--bg-soft); color:var(--text); font-size:13.5px; font-family:inherit; outline:none;
+    transition:border-color .15s ease;
+  }
+  .field input:focus, .field textarea:focus{ border-color:var(--accent); }
+  .field textarea{ resize:vertical; min-height:80px; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+
+  .toast{
+    position:fixed; bottom:24px; right:24px; z-index:60;
+    background:var(--panel-2); border:1px solid var(--border-strong); border-radius:12px;
+    padding:14px 18px; font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:10px;
+    transform:translateY(20px); opacity:0; pointer-events:none; transition:transform .25s ease, opacity .25s ease;
+    box-shadow:0 20px 50px rgba(0,0,0,.4);
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+  .toast.success{ border-color:rgba(34,193,123,.4); }
+  .toast.error{ border-color:rgba(239,77,107,.4); }
+
+  @media (max-width:900px){
+    .stats{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width:600px){
+    .stats{ grid-template-columns:1fr 1fr; }
+    .toolbar{ flex-direction:column; align-items:stretch; }
+    .search-wrap{ max-width:none; }
+    .field-row{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Feedback & Ratings panel ---------- */
+  .section-heading{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:40px 0 16px; flex-wrap:wrap; gap:10px;
+  }
+  .section-heading h2{ margin:0; font-size:17px; }
+  .section-heading .avg-rating{
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; color:var(--muted); font-weight:600;
+  }
+  .avg-rating .stars-mini{ color:#ffd24a; font-size:15px; letter-spacing:1px; }
+  .feedback-list{ display:flex; flex-direction:column; gap:10px; }
+  .feedback-card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    overflow:hidden; transition:border-color .15s ease;
+  }
+  .feedback-card.open{ border-color:var(--accent); }
+  .feedback-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:14px 18px; cursor:pointer;
+  }
+  .feedback-head .who{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .feedback-head .who .name{ font-weight:700; color:var(--text); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .feedback-head .who .email{ color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .feedback-head .meta{ display:flex; align-items:center; gap:14px; flex-shrink:0; }
+  .stars-mini{ color:#ffd24a; font-size:14px; letter-spacing:1px; white-space:nowrap; }
+  .stars-mini .dim{ color:rgba(255,255,255,.18); }
+  .feedback-head .date{ color:var(--muted); font-size:11.5px; white-space:nowrap; }
+  .feedback-head .chevron{ transition:transform .2s ease; color:var(--muted); flex-shrink:0; }
+  .feedback-card.open .chevron{ transform:rotate(180deg); }
+  .feedback-body{
+    max-height:0; overflow:hidden; transition:max-height .25s ease;
+    border-top:1px solid var(--border);
+  }
+  .feedback-card.open .feedback-body{ max-height:260px; }
+  .feedback-body-inner{ padding:16px 18px; }
+  .feedback-body .row{ display:flex; gap:8px; font-size:13px; margin-bottom:8px; }
+  .feedback-body .row .k{ color:var(--muted); min-width:60px; font-weight:600; }
+  .feedback-body .msg{
+    background:var(--bg-soft); border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; font-size:13.5px; color:#dcdcf2; line-height:1.6; margin-top:6px;
+  }
+  /* Mobile: collapse everything down to just the name — tap to see the rest */
+  @media (max-width:600px){
+    .feedback-head .email{ display:none; }
+    .feedback-head .date{ display:none; }
+  }
+
+  /* ---------- Auth gate (Supabase login) ---------- */
+  #appWrap{ display:none; }
+  #authOverlay{
+    position:fixed; inset:0; z-index:999;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(109,92,255,.25), transparent 45%),
+      radial-gradient(circle at 100% 10%, rgba(139,92,246,.15), transparent 40%),
+      var(--bg);
+  }
+  .auth-card{
+    width:100%; max-width:380px;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--border-strong);
+    border-radius:20px;
+    padding:32px 28px;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);
+  }
+  .auth-brand{ display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .auth-title{ font-family:'Comfortaa', sans-serif; font-weight:700; font-size:18px; margin:0; }
+  .auth-sub{ color:var(--muted); font-size:13px; margin:2px 0 0; }
+  .auth-field{ margin-bottom:14px; }
+  .auth-field label{ display:block; font-size:12.5px; color:var(--muted); font-weight:600; margin-bottom:6px; }
+  .auth-field input{
+    width:100%; padding:12px 14px; border-radius:10px;
+    border:1px solid var(--border-strong); background:var(--bg-soft);
+    color:var(--text); font-size:14px; outline:none; font-family:inherit;
+    transition:border-color .15s ease;
+  }
+  .auth-field input:focus{ border-color:var(--accent); }
+  .auth-submit{
+    width:100%; padding:12px 14px; border-radius:10px; border:none;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+    margin-top:6px; transition:transform .15s ease, filter .15s ease;
+  }
+  .auth-submit:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .auth-submit:disabled{ opacity:.6; cursor:not-allowed; transform:none; }
+  .auth-error{
+    display:none; margin-top:12px; padding:10px 12px; border-radius:10px;
+    background:rgba(239,77,107,.12); border:1px solid rgba(239,77,107,.35);
+    color:#ffb3c0; font-size:12.5px; line-height:1.5;
+  }
+  .auth-error.show{ display:block; }
+</style>
+</head>
+<body>
+
+  <!-- ===== Login gate — dashboard stays hidden until a valid Supabase session exists ===== -->
+  <div id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">A/T</div>
+        <div>
+          <h1 class="auth-title">Admin Sign In</h1>
+          <p class="auth-sub">Contact messages dashboard</p>
+        </div>
+      </div>
+      <form id="authForm">
+        <div class="auth-field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="username" required />
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="auth-submit" id="authSubmitBtn">Sign In</button>
+        <div class="auth-error" id="authError"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appWrap" class="wrap">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">A/T</div>
+        <div>
+          <h1>Contact Messages</h1>
+          <span>Admin dashboard</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="refreshBtn" title="Refresh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-2.6-6.4M21 4v6h-6"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" id="downloadBtn" title="Downloads the currently filtered/searched records">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+          <span id="exportLabel">Export CSV</span>
+        </button>
+        <button class="btn btn-danger-outline" id="logoutBtn" title="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card accent-a" data-quick-filter="all" role="button" tabindex="0">
+        <div class="num" id="statTotal">0</div>
+        <div class="label">Total messages</div>
+      </div>
+      <div class="stat-card accent-b" data-quick-filter="today" role="button" tabindex="0">
+        <div class="num" id="statToday">0</div>
+        <div class="label">Received today</div>
+      </div>
+      <div class="stat-card accent-c" data-quick-filter="week" role="button" tabindex="0">
+        <div class="num" id="statWeek">0</div>
+        <div class="label">Last 7 days</div>
+      </div>
+      <div class="stat-card accent-d">
+        <div class="num" id="statFiltered">0</div>
+        <div class="label">Matching filter</div>
+      </div>
+    </div>
+
+    <div class="filter-row" id="filterRow">
+      <span class="filter-label">Filter:</span>
+      <button class="chip active" data-filter="all">All time</button>
+      <button class="chip" data-filter="today">Today</button>
+      <button class="chip" data-filter="week">Last 7 days</button>
+      <button class="chip custom-chip" id="customChip">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Custom range
+      </button>
+      <span class="range-summary" id="rangeSummary">
+        <span id="rangeSummaryText"></span>
+        <button id="clearRange" title="Clear custom range">✕</button>
+      </span>
+      <button class="chip" id="onlyRatedChip" title="Show only messages with an admin rating">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.2 7.1L12 17.8 5.8 21.3 7 14.2 2 9.3l7.1-.7L12 2z"/></svg>
+        Only rated
+      </button>
+
+      <div class="date-popover" id="datePopover">
+        <div class="field-row">
+          <div>
+            <label for="fromDate">From</label>
+            <input type="date" id="fromDate" />
+          </div>
+          <div>
+            <label for="toDate">To</label>
+            <input type="date" id="toDate" />
+          </div>
+        </div>
+        <div class="popover-actions">
+          <button class="btn" id="cancelRange">Cancel</button>
+          <button class="btn btn-primary" id="applyRange">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" placeholder="Search by name or email..." />
+      </div>
+      <button class="icon-btn" id="toggleActionsBtn" title="Show/hide Edit & Delete column">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </button>
+      <div class="count-pill" id="countPill">0 messages</div>
+    </div>
+
+    <div class="table-card" id="tableCard">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Message</th>
+              <th>Rating</th>
+              <th>Date</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="data"></tbody>
+        </table>
+      </div>
+      <div class="loading-state" id="loadingState">
+        <div class="spinner"></div>
+        Loading messages…
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        No messages found.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== Edit Modal ===== -->
+  <div class="modal-overlay" id="editOverlay">
+    <div class="modal">
+      <h2>Edit message</h2>
+      <p class="sub">Update the details below and save your changes.</p>
+
+      <!-- Feedback & rating (customer feedback, if any — you can also set/adjust the star rating yourself) -->
+      <div class="field" style="margin-bottom:16px; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft);">
+        <label style="margin-bottom:8px; display:block;">Feedback &amp; Rating</label>
+        <div class="admin-star-picker" id="adminStarPicker">
+          <span class="admin-star" data-value="1">★</span>
+          <span class="admin-star" data-value="2">★</span>
+          <span class="admin-star" data-value="3">★</span>
+          <span class="admin-star" data-value="4">★</span>
+          <span class="admin-star" data-value="5">★</span>
+        </div>
+        <textarea id="editFeedback" placeholder="Customer feedback message will appear here…" style="margin-top:10px;"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="editName">Name</label>
+          <input id="editName" />
+        </div>
+        <div class="field">
+          <label for="editEmail">Email</label>
+          <input id="editEmail" type="email" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="editPhone">Phone</label>
+          <input id="editPhone" />
+        </div>
+        <div class="field">
+          <label for="editAddress">Address</label>
+          <input id="editAddress" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="editMessage">Message</label>
+        <textarea id="editMessage"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelEdit">Cancel</button>
+        <button class="btn btn-primary" id="saveEdit">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script>
+    const supabaseClient = supabase.createClient(
+      window.SUPABASE_CONFIG.URL,
+      window.SUPABASE_CONFIG.KEY
+    );
+
+    // ---------- AUTH GATE ----------
+    // Dashboard (#appWrap) stays hidden until a real Supabase session exists.
+    // A valid session is required by the Supabase RLS policies to read/write
+    // contact_messages — the publishable key alone is not enough once RLS
+    // is locked down (see README notes shipped with this file).
+    const authOverlay = document.getElementById('authOverlay');
+    const appWrap = document.getElementById('appWrap');
+    const authForm = document.getElementById('authForm');
+    const authError = document.getElementById('authError');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    let dashboardBooted = false;
+
+    function showDashboard() {
+      authOverlay.style.display = 'none';
+      appWrap.style.display = 'block';
+      if (!dashboardBooted) {
+        dashboardBooted = true;
+        loadData();
+      }
+    }
+    function showLogin() {
+      appWrap.style.display = 'none';
+      authOverlay.style.display = 'flex';
+    }
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.remove('show');
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Signing in…';
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = 'Sign In';
+      if (error) {
+        authError.textContent = 'Invalid email or password. Please try again.';
+        authError.classList.add('show');
+        return;
+      }
+      showDashboard();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      showLogin();
+    });
+
+    // Keeps the dashboard in sync if the session expires or is signed out
+    // from another tab/device.
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        showDashboard();
+      } else if (dashboardBooted) {
+        showLogin();
+      }
+    });
+
+    // On load: if a session is already stored for this browser (from a
+    // previous sign-in), skip straight to the dashboard — no login page
+    // needed on repeat visits from the same device.
+    (async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        showDashboard();
+      } else {
+        showLogin();
+      }
+    })();
+
+    let allData = [];
+    let editingId = null;
+    let dateFilter = 'all'; // 'all' | 'today' | 'week' | 'custom'
+    let customFrom = null;  // 'yyyy-mm-dd'
+    let customTo = null;    // 'yyyy-mm-dd'
+    let onlyRatedFilter = false; // when true, hides rows with no admin rating set
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const dataBody = $('#data');
+    const loadingState = $('#loadingState');
+    const emptyState = $('#emptyState');
+
+    function showToast(message, type = 'success') {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + type;
+      setTimeout(() => { toast.className = 'toast ' + type; }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function startOfToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    // ---------- Combined search + date filter ----------
+    function getFilteredData() {
+      let list = allData.slice();
+
+      const q = $('#search').value.trim().toLowerCase();
+      if (q) {
+        list = list.filter(x =>
+          (x.name || '').toLowerCase().includes(q) ||
+          (x.email || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (dateFilter === 'today') {
+        const start = startOfToday();
+        list = list.filter(x => new Date(x.created_at) >= start);
+      } else if (dateFilter === 'week') {
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        list = list.filter(x => new Date(x.created_at) >= weekAgo);
+      } else if (dateFilter === 'custom' && customFrom && customTo) {
+        const start = new Date(customFrom + 'T00:00:00');
+        const end = new Date(customTo + 'T23:59:59.999');
+        list = list.filter(x => {
+          const d = new Date(x.created_at);
+          return d >= start && d <= end;
+        });
+      }
+
+      if (onlyRatedFilter) {
+        list = list.filter(x => Number(x.rating) > 0);
+      }
+
+      return list;
+    }
+
+    function renderCurrent() {
+      renderRows(getFilteredData());
+    }
+
+    function updateStats(list) {
+      const startToday = startOfToday();
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+      $('#statTotal').textContent = allData.length;
+      $('#statToday').textContent = allData.filter(x => new Date(x.created_at) >= startToday).length;
+      $('#statWeek').textContent = allData.filter(x => new Date(x.created_at) >= weekAgo).length;
+      $('#statFiltered').textContent = list.length;
+      $('#countPill').textContent = `${list.length} message${list.length === 1 ? '' : 's'}`;
+      $('#exportLabel').textContent = `Export CSV (${list.length})`;
+    }
+
+    function updateActiveIndicators() {
+      $$('.chip[data-filter]').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.filter === dateFilter);
+      });
+      $$('.stat-card[data-quick-filter]').forEach(card => {
+        card.classList.toggle('active', dateFilter !== 'custom' && card.dataset.quickFilter === dateFilter);
+      });
+      const summary = $('#rangeSummary');
+      if (dateFilter === 'custom' && customFrom && customTo) {
+        $('#rangeSummaryText').textContent = `${customFrom} → ${customTo}`;
+        summary.classList.add('show');
+      } else {
+        summary.classList.remove('show');
+      }
+    }
+
+    function setQuickFilter(value) {
+      dateFilter = value;
+      customFrom = null;
+      customTo = null;
+      closeDatePopover();
+      updateActiveIndicators();
+      renderCurrent();
+    }
+
+    async function loadData() {
+      loadingState.style.display = 'block';
+      emptyState.style.display = 'none';
+      dataBody.innerHTML = '';
+
+      const { data, error } = await supabaseClient
+        .from('contact_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      loadingState.style.display = 'none';
+
+      if (error) {
+        console.error(error);
+        showToast('Failed to load messages.', 'error');
+        return;
+      }
+
+      allData = data || [];
+      updateActiveIndicators();
+      renderCurrent();
+    }
+
+    function renderRows(list) {
+      updateStats(list);
+
+      if (!list.length) {
+        dataBody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      dataBody.innerHTML = list.map(user => `
+        <tr data-id="${user.id}">
+          <td class="name-cell">${escapeHtml(user.name)}</td>
+          <td>${escapeHtml(user.email)}</td>
+          <td>${escapeHtml(user.phone)}</td>
+          <td>${escapeHtml(user.address)}</td>
+          <td class="msg-cell"><div class="cell-clamp">${escapeHtml(user.message)}</div></td>
+          <td class="rating-cell">${user.rating ? `<span class="stars-mini">${starsMarkup(user.rating)}</span>` : `<span class="no-rating">—</span>`}</td>
+          <td class="date-cell">${formatDate(user.created_at)}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn edit" title="Edit" data-action="edit" data-id="${user.id}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              </button>
+              <button class="icon-btn delete" title="Delete" data-action="delete" data-id="${user.id}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    dataBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const record = allData.find(x => String(x.id) === String(id));
+      if (!record) return;
+
+      if (btn.dataset.action === 'edit') openEditModal(record);
+      if (btn.dataset.action === 'delete') deleteRecord(record);
+    });
+
+    // ---------- Search ----------
+    $('#search').addEventListener('input', renderCurrent);
+
+    // ---------- Quick filter chips ----------
+    $$('.chip[data-filter]').forEach(chip => {
+      chip.addEventListener('click', () => setQuickFilter(chip.dataset.filter));
+    });
+
+    // ---------- Quick filter via stat cards ----------
+    $$('.stat-card[data-quick-filter]').forEach(card => {
+      card.addEventListener('click', () => setQuickFilter(card.dataset.quickFilter));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setQuickFilter(card.dataset.quickFilter);
+        }
+      });
+    });
+
+    $('#clearRange').addEventListener('click', () => setQuickFilter('all'));
+
+    // ---------- Custom date-range popover ----------
+    const datePopover = $('#datePopover');
+
+    function openDatePopover() {
+      if (customFrom) $('#fromDate').value = customFrom;
+      if (customTo) $('#toDate').value = customTo;
+      datePopover.classList.add('open');
+    }
+    function closeDatePopover() {
+      datePopover.classList.remove('open');
+    }
+
+    $('#customChip').addEventListener('click', (e) => {
+      e.stopPropagation();
+      datePopover.classList.contains('open') ? closeDatePopover() : openDatePopover();
+    });
+    $('#cancelRange').addEventListener('click', closeDatePopover);
+    datePopover.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => closeDatePopover());
+
+    $('#applyRange').addEventListener('click', () => {
+      const from = $('#fromDate').value;
+      const to = $('#toDate').value;
+      if (!from || !to) {
+        showToast('Pick both a start and end date.', 'error');
+        return;
+      }
+      if (from > to) {
+        showToast('Start date must be before end date.', 'error');
+        return;
+      }
+      customFrom = from;
+      customTo = to;
+      dateFilter = 'custom';
+      closeDatePopover();
+      updateActiveIndicators();
+      renderCurrent();
+    });
+
+    // ---------- Edit modal ----------
+    const editOverlay = $('#editOverlay');
+
+    let editingRating = 0;
+
+    function paintAdminStars(upto) {
+      $$('.admin-star', $('#adminStarPicker')).forEach((s) => {
+        s.classList.toggle('active', parseInt(s.dataset.value, 10) <= upto);
+      });
+    }
+    $$('.admin-star', $('#adminStarPicker')).forEach((s) => {
+      s.addEventListener('click', () => {
+        editingRating = parseInt(s.dataset.value, 10);
+        paintAdminStars(editingRating);
+      });
+    });
+
+    function openEditModal(record) {
+      editingId = record.id;
+      $('#editName').value = record.name || '';
+      $('#editEmail').value = record.email || '';
+      $('#editPhone').value = record.phone || '';
+      $('#editAddress').value = record.address || '';
+      $('#editMessage').value = record.message || '';
+      $('#editFeedback').value = record.feedback || '';
+      editingRating = record.rating || 0;
+      paintAdminStars(editingRating);
+      editOverlay.classList.add('open');
+    }
+
+    function closeEditModal() {
+      editOverlay.classList.remove('open');
+      editingId = null;
+    }
+
+    $('#cancelEdit').addEventListener('click', closeEditModal);
+    editOverlay.addEventListener('click', (e) => {
+      if (e.target === editOverlay) closeEditModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && editOverlay.classList.contains('open')) closeEditModal();
+    });
+
+    $('#saveEdit').addEventListener('click', async () => {
+      if (!editingId) return;
+      const updated = {
+        name: $('#editName').value.trim(),
+        email: $('#editEmail').value.trim(),
+        phone: $('#editPhone').value.trim(),
+        address: $('#editAddress').value.trim(),
+        message: $('#editMessage').value.trim(),
+        feedback: $('#editFeedback').value.trim(),
+        rating: editingRating || 0,
+      };
+
+      const saveBtn = $('#saveEdit');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving…';
+
+      const { error } = await supabaseClient
+        .from('contact_messages')
+        .update(updated)
+        .eq('id', editingId);
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save changes';
+
+      if (error) {
+        console.error(error);
+        showToast('Could not save changes.', 'error');
+        return;
+      }
+
+      const idx = allData.findIndex(x => String(x.id) === String(editingId));
+      if (idx !== -1) allData[idx] = { ...allData[idx], ...updated };
+
+      closeEditModal();
+      renderCurrent();
+      showToast('Message updated.');
+    });
+
+    // ---------- Delete ----------
+    async function deleteRecord(record) {
+      const ok = confirm(`Delete the message from "${record.name || 'this contact'}"? This cannot be undone.`);
+      if (!ok) return;
+
+      const { error } = await supabaseClient
+        .from('contact_messages')
+        .delete()
+        .eq('id', record.id);
+
+      if (error) {
+        console.error(error);
+        showToast('Could not delete message.', 'error');
+        return;
+      }
+
+      allData = allData.filter(x => x.id !== record.id);
+      renderCurrent();
+      showToast('Message deleted.');
+    }
+
+    // ---------- CSV export (respects current search + date filter) ----------
+    $('#downloadBtn').addEventListener('click', () => {
+      const list = getFilteredData();
+      if (!list.length) {
+        showToast('No records to export in the current filter.', 'error');
+        return;
+      }
+
+      const rows = [['Name', 'Email', 'Phone', 'Address', 'Message', 'Date']];
+      list.forEach(x => rows.push([x.name, x.email, x.phone, x.address, x.message, x.created_at]));
+
+      const csv = rows.map(row =>
+        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      const suffix = dateFilter === 'custom' && customFrom && customTo
+        ? `_${customFrom}_to_${customTo}`
+        : dateFilter !== 'all' ? `_${dateFilter}` : '';
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `messages${suffix}.csv`;
+      a.click();
+    });
+
+    $('#refreshBtn').addEventListener('click', loadData);
+
+    // ---------- Toggle Edit/Delete (Actions) column visibility ----------
+    const tableCard = $('#tableCard');
+    const toggleActionsBtn = $('#toggleActionsBtn');
+    toggleActionsBtn.addEventListener('click', () => {
+      const showing = tableCard.classList.toggle('show-actions');
+      toggleActionsBtn.classList.toggle('active', showing);
+    });
+
+    // ---------- Only Rated filter chip ----------
+    $('#onlyRatedChip').addEventListener('click', () => {
+      onlyRatedFilter = !onlyRatedFilter;
+      $('#onlyRatedChip').classList.toggle('active', onlyRatedFilter);
+      renderCurrent();
+    });
+
+    // loadData() is now triggered by showDashboard() once a valid
+    // Supabase Auth session is confirmed (see the AUTH GATE block above).
+
+    // Small helper reused by the table's rating column and the edit modal's
+    // feedback star picker.
+    function starsMarkup(rating) {
+      const r = Math.round(rating || 0);
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        out += i <= r ? '★' : '<span class="dim">☆</span>';
+      }
+      return out;
+    }
+  </script>
+
+</body>
+</html>
