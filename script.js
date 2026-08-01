@@ -825,6 +825,16 @@ const sb = window.supabase.createClient(
 
         if (type === 'video') {
             const source = mediaWrap.querySelector('.project-video');
+
+            // Force-mute (and pause) the background grid video so its
+            // audio never plays underneath the zoomed copy — this is
+            // what caused the "do do sound" (double sound) issue.
+            if (source) {
+                source.muted = true;
+                const bgMuteBtn = mediaWrap.querySelector('.mute-video');
+                if (bgMuteBtn) bgMuteBtn.textContent = '🔇';
+            }
+
             zoomVideoEl = document.createElement('video');
             zoomVideoEl.src = source.currentSrc || source.src;
             zoomVideoEl.autoplay = true;
@@ -1984,6 +1994,16 @@ const sb = window.supabase.createClient(
 
         if (type === 'video') {
             const source = mediaWrap.querySelector('.project-video');
+
+            // Force-mute (and pause) the background grid video so its
+            // audio never plays underneath the zoomed copy — this is
+            // what caused the "do do sound" (double sound) issue.
+            if (source) {
+                source.muted = true;
+                const bgMuteBtn = mediaWrap.querySelector('.mute-video');
+                if (bgMuteBtn) bgMuteBtn.textContent = '🔇';
+            }
+
             zoomVideoEl = document.createElement('video');
             zoomVideoEl.src = source.currentSrc || source.src;
             zoomVideoEl.autoplay = true;
