@@ -1,8 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+<urlset
+    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
     <url>
+
         <loc>https://groxsupport.com/</loc>
+
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
+
+        <!-- Grox Support Images -->
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/my-GX-logo-design.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/name logo.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/atomate-your-business-graph.jpg</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/google-your-industry.jpg</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/insata-manage.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/my-GX-logo-designn.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/my_web_ai-removebg.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/gs logo.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/full logo.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/my pages.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/web-men-image.png</image:loc>
+        </image:image>
+
+        <image:image>
+            <image:loc>https://groxsupport.com/assets/image/web-tab-logo.png</image:loc>
+        </image:image>
+
     </url>
+
 </urlset>
