@@ -613,7 +613,28 @@
   </div>
 
 
+  <!-- <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script> -->
+
+
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+    OneSignalDeferred.push(async function (OneSignal) {
+      await OneSignal.init({
+        appId: "c648c6c8-4170-4eee-8bde-782abacc48b5",
+        safari_web_id: "web.onesignal.auto.4cbbb6e8-691d-4369-88f4-1bdd9ac43935",
+
+        notifyButton: {
+          enable: false,
+        },
+      });
+    });
+  </script>
+
+
+
 
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
